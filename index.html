@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATRADEES | EquityPath</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --a-blue: #0A84FF; --a-red: #FF453A; --a-green: #32D74B; --a-orange: #FF9F0A; --a-yellow: #FFD60A;
+            --bg: #000000; --card: #161617; --sidebar: rgba(22, 22, 23, 0.8);
+            --text: #f5f5f7; --text-s: #86868b; --border: rgba(255, 255, 255, 0.08);
+            --fill: rgba(255, 255, 255, 0.04); --radius: 24px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+        body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; overflow: hidden; }
+
+        /* --- Sidebar Glassmorphism --- */
+        aside { 
+            width: 320px; background: var(--sidebar); 
+            backdrop-filter: blur(50px) saturate(200%); -webkit-backdrop-filter: blur(50px) saturate(200%);
+            border-right: 0.5px solid var(--border); display: flex; flex-direction: column; z-index: 100; 
+        }
+        
+        .header { padding: 48px 24px 24px; }
+        .brand-kicker { font-size: 10px; font-weight: 800; color: var(--a-blue); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 4px; }
+        .header h1 { font-size: 24px; font-weight: 700; letter-spacing: -1px; margin: 0; color: var(--text); line-height: 1; }
+        .header p { font-size: 10px; font-weight: 700; color: #424245; text-transform: uppercase; letter-spacing: 1px; margin-top: 6px; }
+
+        .scroll { flex: 1; overflow-y: auto; padding: 0 20px 30px; scrollbar-width: none; }
+        .scroll::-webkit-scrollbar { display: none; }
+        
+        .section-label { font-size: 10px; text-transform: uppercase; font-weight: 700; color: #424245; margin: 28px 4px 12px; letter-spacing: 1px; }
+
+        .engine-command { 
+            background: rgba(255,255,255,0.02); border: 0.5px solid var(--border); 
+            border-radius: 20px; padding: 20px; margin-bottom: 24px;
+        }
+        .strip-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .strip-status { font-size: 11px; font-weight: 800; color: var(--a-blue); letter-spacing: 0.5px; }
+
+        .power-slider {
+            -webkit-appearance: none; width: 100%; height: 6px; border-radius: 10px;
+            background: var(--fill); outline: none; cursor: pointer;
+        }
+        .power-slider::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%;
+            background: #fff; box-shadow: 0 0 15px rgba(10, 132, 255, 0.5); border: none;
+        }
+
+        .input-row { 
+            display: flex; align-items: center; justify-content: space-between; 
+            background: var(--fill); padding: 12px 16px; border-radius: 14px; 
+            margin-bottom: 6px; border: 0.5px solid transparent; transition: 0.2s;
+        }
+        .input-row:focus-within { border-color: var(--a-blue); background: rgba(10, 132, 255, 0.05); }
+        .input-row label { font-size: 12px; font-weight: 500; color: var(--text-s); }
+        .field { 
+            background: none; border: none; color: var(--text); font-size: 14px; 
+            font-weight: 700; text-align: right; width: 90px; outline: none; font-variant-numeric: tabular-nums;
+        }
+
+        .toggle-group { display: flex; background: var(--fill); padding: 4px; border-radius: 12px; }
+        .toggle-group button { 
+            flex: 1; border: none; background: none; padding: 8px; font-size: 10px; 
+            font-weight: 700; color: var(--text-s); cursor: pointer; border-radius: 9px; transition: 0.2s;
+        }
+        .toggle-group button.active { background: #fff; color: #000; }
+
+        .aside-footer { padding: 24px; border-top: 0.5px solid var(--border); }
+        .copyright { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-align: center; color: #424245; }
+
+        /* --- Main Dashboard --- */
+        main { flex: 1; overflow-y: auto; padding: 40px; display: flex; flex-direction: column; gap: 24px; background: #000; padding-bottom: 120px; }
+        
+        .metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+        .m-card { 
+            background: var(--card); padding: 24px; border-radius: 20px; 
+            border: 0.5px solid var(--border); transition: all 0.2s ease;
+            cursor: help;
+        }
+        .m-card:hover { border-color: var(--a-blue); background: rgba(10, 132, 255, 0.03); }
+        .m-label { font-size: 10px; font-weight: 700; color: var(--text-s); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; display: block; }
+        .m-val { font-size: 26px; font-weight: 700; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+
+        .viewport { 
+            background: var(--card); border-radius: var(--radius); border: 0.5px solid var(--border); padding: 30px;
+            display: flex; flex-direction: column; position: relative; overflow: hidden;
+        }
+        .v-main { height: 500px; }
+        .v-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .v-title { font-size: 18px; font-weight: 600; letter-spacing: -0.5px; }
+        .v-meta { 
+            font-size: 11px; font-weight: 700; color: var(--a-blue); 
+            background: rgba(10, 132, 255, 0.1); padding: 6px 14px; border-radius: 10px; 
+        }
+
+        .d-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        .v-dist { height: 320px; }
+
+        /* --- INTELLIGENCE OVERLAY --- */
+        #insight-overlay {
+            position: fixed; bottom: 40px; left: calc(50% + 160px);
+            transform: translateX(-50%); text-align: center; pointer-events: none; z-index: 1000;
+            width: 70%; transition: opacity 0.3s ease; opacity: 0;
+        }
+        #insight-text { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.8); letter-spacing: -0.01em; margin: 0; }
+        .insight-highlight { color: #fff; font-weight: 700; }
+        .insight-accent { color: var(--a-blue); font-weight: 700; }
+
+        .hint { font-size: 10px; color: #424245; text-align: center; margin-top: 20px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="header">
+            <div class="brand-kicker">ATRADEES</div>
+            <h1>EquityPath</h1>
+            <p>Monte Carlo Simulation</p>
+        </div>
+        
+        <div class="scroll">
+            <div class="engine-command">
+                <div class="strip-header">
+                    <span style="font-size:10px; font-weight:700; color:#424245; letter-spacing:1px;">ENGINE POWER</span>
+                    <span class="strip-status" id="engine-status">IDLE</span>
+                </div>
+                <input type="range" id="power-slider" class="power-slider" min="0" max="5" value="0">
+            </div>
+
+            <div class="section-label">Risk Architecture</div>
+            <div class="toggle-group" style="margin-bottom: 20px;">
+                <button class="active" id="opt-comp">COMPOUNDING</button>
+                <button id="opt-fix">FIXED UNIT</button>
+            </div>
+
+            <div class="section-label">Capital & Goal</div>
+            <div class="input-row"><label>Principal</label><input type="number" id="initial" class="field" value="100"></div>
+            <div class="input-row"><label>Target</label><input type="number" id="target" class="field" value="1000"></div>
+
+            <div class="section-label">Edge Metrics</div>
+            <div class="input-row"><label>Win Rate %</label><input type="number" id="winrate" class="field" value="53"></div>
+            <div class="input-row"><label>Risk %</label><input type="number" id="risk" class="field" value="2" step="0.1"></div>
+            <div class="input-row"><label>RR Ratio</label><input type="number" id="rr" class="field" value="2.0" step="0.1"></div>
+
+            <div class="section-label">Simulation Fidelity</div>
+            <div class="input-row"><label>Horizon</label><input type="number" id="steps" class="field" value="1000"></div>
+            <div class="input-row"><label>Iterations</label><input type="number" id="paths" class="field" value="500"></div>
+        </div>
+        
+        <div class="aside-footer">
+            <div class="copyright">© 2026 <span style="color:var(--text); opacity:0.8">ATRADEES NETWORK</span></div>
+        </div>
+    </aside>
+
+    <main>
+        <div class="metrics">
+            <div class="m-card" data-tip="pf"><span class="m-label">Profit Factor</span><div class="m-val" id="m-pf">0.00</div></div>
+            <div class="m-card" data-tip="success"><span class="m-label">Success Rate</span><div class="m-val" id="m-s">0%</div></div>
+            <div class="m-card" data-tip="ruin"><span class="m-label">Risk of Ruin</span><div class="m-val" id="m-r">0%</div></div>
+            <div class="m-card" data-tip="dd"><span class="m-label">Avg Max DD</span><div class="m-val" id="m-dd">0%</div></div>
+            <div class="m-card" data-tip="sortino"><span class="m-label">Sortino Ratio</span><div class="m-val" id="m-sortino">0.00</div></div>
+        </div>
+
+        <div class="viewport v-main" id="box-main" data-tip="trajectory">
+            <div class="v-header">
+                <div class="v-title">Equity Trajectory Cloud</div>
+                <div class="toggle-group" style="width: 110px;">
+                    <button class="active" id="btn-lin">LIN</button>
+                    <button id="btn-log">LOG</button>
+                </div>
+            </div>
+            <div style="flex:1; min-height:0;"><canvas id="c-main"></canvas></div>
+            <p class="hint">Scroll to Zoom • Drag to Pan • Double Click to Reset</p>
+        </div>
+
+        <div class="d-grid">
+            <div class="viewport v-dist" data-tip="wealth">
+                <div class="v-header">
+                    <div class="v-title">Terminal Wealth Distribution</div>
+                    <div class="v-meta" id="meta-wealth">Avg: $0</div>
+                </div>
+                <div style="flex:1; min-height:0;"><canvas id="c-w"></canvas></div>
+            </div>
+            <div class="viewport v-dist" data-tip="velocity">
+                <div class="v-header">
+                    <div class="v-title">Goal Velocity (Steps)</div>
+                    <div class="v-meta" id="meta-speed">Med: 0</div>
+                </div>
+                <div style="flex:1; min-height:0;"><canvas id="c-v"></canvas></div>
+            </div>
+        </div>
+    </main>
+
+    <div id="insight-overlay"><p id="insight-text"></p></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1"></script>
+    <script>
+        let charts = {};
+        let state = { live: false, risk: 'comp', lastUpdate: 0, interval: 0 };
+        const overlay = document.getElementById('insight-overlay');
+        const insightText = document.getElementById('insight-text');
+
+        const tips = {
+            pf: "The multiplier of gross profitability. Every $1 of risk exposure is expected to return <span class='insight-accent'>${val}</span> in total gains.",
+            success: "Probability of hitting your <span class='insight-highlight'>Target Goal</span> within the defined horizon. Currently stands at <span class='insight-accent'>${val}%</span>.",
+            ruin: "Existential threat level. The statistical likelihood of reaching a <span class='insight-accent'>99% capital depletion</span> state.",
+            dd: "The anticipated peak-to-valley pain threshold. Prepare for an average temporary retracement of <span class='insight-accent'>${val}%</span>.",
+            sortino: "Efficiency of risk-adjusted returns. Penalizing only harmful downside volatility while ignoring upside variance.",
+            trajectory: "Visualizing <span class='insight-accent'>${val}</span> random iterations in the cloud. The blue line represents the median path through statistical noise.",
+            wealth: "Distribution of capital states at the terminal step. Currently analyzing <span class='insight-highlight'>${val}</span> distinct data points.",
+            velocity: "Measuring the 'Speed to Goal'. Frequency of reaching target within specific step intervals."
+        };
+
+        function init() {
+            const common = (z) => ({
+                responsive: true, maintainAspectRatio: false, animation: false,
+                plugins: { legend: { display: false }, zoom: z ? { zoom: { wheel: { enabled: true }, mode: 'xy' }, pan: { enabled: true, mode: 'xy' } } : false },
+                scales: { 
+                    x: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' }, color: '#424245' } }, 
+                    y: { grid: { color: 'rgba(255,255,255,0.03)', drawBorder: false }, ticks: { font: { size: 10, weight: '600' }, color: '#424245', padding: 10 } } 
+                },
+                elements: { line: { tension: 0.1 } }
+            });
+
+            charts.main = new Chart(document.getElementById('c-main'), { type: 'line', data: { labels: [], datasets: [] }, options: common(true) });
+            charts.w = new Chart(document.getElementById('c-w'), { type: 'bar', data: { labels: [], datasets: [{backgroundColor:'rgba(10, 132, 255, 0.4)', borderRadius: 4}] }, options: common(false) });
+            charts.v = new Chart(document.getElementById('c-v'), { type: 'bar', data: { labels: [], datasets: [{backgroundColor:'rgba(50, 215, 75, 0.4)', borderRadius: 4}] }, options: common(false) });
+
+            const ro = new ResizeObserver(() => Object.values(charts).forEach(c => c.resize()));
+            document.querySelectorAll('.viewport').forEach(v => ro.observe(v));
+
+            setup();
+            run();
+            setupIntelligence();
+        }
+
+        function setupIntelligence() {
+            document.querySelectorAll('[data-tip]').forEach(el => {
+                el.onmouseenter = () => {
+                    const type = el.getAttribute('data-tip');
+                    let displayVal = "";
+                    if (type === 'trajectory') {
+                        displayVal = Math.min(document.getElementById('paths').value, 40);
+                    } else if (type === 'wealth') {
+                        displayVal = document.getElementById('paths').value;
+                    } else {
+                        displayVal = el.querySelector('.m-val')?.innerText.replace('%', '') || "";
+                    }
+                    insightText.innerHTML = tips[type].replace('${val}', displayVal);
+                    overlay.style.opacity = "1";
+                };
+                el.onmouseleave = () => { overlay.style.opacity = "0"; };
+            });
+        }
+
+        function setup() {
+            const slider = document.getElementById('power-slider');
+            const status = document.getElementById('engine-status');
+            const map = { 0: 0, 1: 1500, 2: 800, 3: 400, 4: 150, 5: 40 };
+            const labels = { 0: "IDLE", 1: "ECO", 2: "STEADY", 3: "BALANCED", 4: "PRO", 5: "ULTRA" };
+
+            slider.oninput = () => {
+                const val = parseInt(slider.value);
+                state.interval = map[val];
+                state.live = val > 0;
+                status.textContent = labels[val];
+                if(state.live) loop();
+                run();
+            };
+
+            document.getElementById('opt-comp').onclick = (e) => { state.risk='comp'; toggle(e.target); run(); };
+            document.getElementById('opt-fix').onclick = (e) => { state.risk='fix'; toggle(e.target); run(); };
+            document.getElementById('btn-lin').onclick = (e) => { charts.main.options.scales.y.type='linear'; toggle(e.target); charts.main.update(); };
+            document.getElementById('btn-log').onclick = (e) => { charts.main.options.scales.y.type='logarithmic'; toggle(e.target); charts.main.update(); };
+            document.getElementById('c-main').ondblclick = () => charts.main.resetZoom();
+
+            ['initial', 'target', 'winrate', 'risk', 'rr', 'steps', 'paths'].forEach(id => {
+                const el = document.getElementById(id);
+                el.oninput = run;
+                el.onwheel = (e) => {
+                    e.preventDefault();
+                    const s = parseFloat(el.step) || 1;
+                    let val = parseFloat(el.value);
+                    val = (e.deltaY < 0 ? val + s : val - s);
+                    el.value = (el.step.includes('.') ? val.toFixed(1) : Math.round(val));
+                    run();
+                };
+            });
+        }
+
+        function toggle(el) { el.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active')); el.classList.add('active'); }
+        function loop(t) { if(!state.live) return; if(t - state.lastUpdate > state.interval) { run(); state.lastUpdate = t; } requestAnimationFrame(loop); }
+
+        function run() {
+            const cfg = {
+                init: Math.max(1, +document.getElementById('initial').value),
+                goal: Math.max(1, +document.getElementById('target').value),
+                wr: Math.max(1, Math.min(99, +document.getElementById('winrate').value)) / 100,
+                risk: Math.max(0.001, +document.getElementById('risk').value) / 100,
+                rr: Math.max(0.1, +document.getElementById('rr').value),
+                steps: Math.max(10, +document.getElementById('steps').value),
+                paths: Math.max(10, +document.getElementById('paths').value)
+            };
+
+            let s=0, r=0, finals=[], wtc=[], dds=[];
+            let vPaths=Array.from({length: cfg.steps+1},()=>[]);
+            const ruinLimit = cfg.init * 0.01;
+
+            for(let i=0; i<cfg.paths; i++) {
+                let bal=cfg.init, peak=bal, mdd=0, hit=null;
+                vPaths[0].push(bal);
+                for(let t=1; t<=cfg.steps; t++) {
+                    const win = Math.random() < cfg.wr;
+                    if(state.risk==='comp') bal *= win ? (1 + (cfg.risk * cfg.rr)) : (1 - cfg.risk);
+                    else { const u = cfg.init * cfg.risk; bal += win ? (u * cfg.rr) : -u; }
+                    peak = Math.max(peak, bal);
+                    mdd = Math.max(mdd, (peak-bal)/peak);
+                    if(bal >= cfg.goal && !hit) hit = t;
+                    if(i < 40) vPaths[t].push(bal);
+                    if(bal <= ruinLimit) { bal=0; break; }
+                }
+                if(bal <= ruinLimit) r++;
+                if(hit) { s++; wtc.push(hit); }
+                finals.push(bal); dds.push(mdd);
+            }
+            render(vPaths, s, r, wtc, finals, dds, cfg);
+        }
+
+        function render(vPaths, s, r, wtc, finals, dds, cfg) {
+            const med=[], up=[], low=[], worst=[];
+            for(let t=0; t<=cfg.steps; t++) {
+                const v = vPaths[t].sort((a,b)=>a-b);
+                if(v.length) {
+                    med.push(v[Math.floor(v.length*0.5)]);
+                    up.push(v[Math.floor(v.length*0.95)]);
+                    low.push(v[Math.floor(v.length*0.05)]);
+                    worst.push(v[0]);
+                }
+            }
+
+            charts.main.data.labels = med.map((_,i)=>i);
+            charts.main.data.datasets = [
+                { data: Array(med.length).fill(cfg.goal), borderColor: 'rgba(255, 255, 255, 0.1)', borderWidth: 1, borderDash: [5, 5], pointRadius: 0, fill: false },
+                { data: med, borderColor: '#0A84FF', borderWidth: 2, pointRadius: 0, fill: false },
+                { data: worst, borderColor: 'rgba(255, 69, 58, 0.4)', borderWidth: 1, borderDash: [2,2], pointRadius: 0, fill: false },
+                { data: up, borderColor: 'transparent', backgroundColor: 'rgba(10, 132, 255, 0.03)', pointRadius: 0, fill: '+1' },
+                { data: low, borderColor: 'transparent', backgroundColor: 'rgba(10, 132, 255, 0.03)', pointRadius: 0, fill: false }
+            ];
+            charts.main.update('none');
+
+            const updateH = (c, data, prefix='') => {
+                if(!data.length) return;
+                const min = Math.min(...data), max = Math.max(...data), b = 15, w = (max-min)/b || 1;
+                const bins = new Array(b).fill(0);
+                data.forEach(x => bins[Math.min(Math.floor((x-min)/w), b-1)]++);
+                c.data.labels = bins.map((_,i)=> prefix + Math.round(min+(i*w)));
+                c.data.datasets[0].data = bins;
+                c.update('none');
+            };
+
+            updateH(charts.w, finals, '$');
+            updateH(charts.v, wtc);
+
+            document.getElementById('meta-wealth').textContent = `Avg: $${Math.round(finals.reduce((a,b)=>a+b,0)/cfg.paths).toLocaleString()}`;
+            wtc.sort((a,b)=>a-b);
+            document.getElementById('meta-speed').textContent = `Med: ${wtc.length ? wtc[Math.floor(wtc.length/2)] : 0}`;
+
+            const successPct = (s/cfg.paths)*100, ruinPct = (r/cfg.paths)*100;
+            const pf = (cfg.wr * cfg.rr) / (1 - cfg.wr);
+            const ddVal = (dds.reduce((a,b)=>a+b,0)/cfg.paths*100);
+
+            document.getElementById('m-pf').textContent = pf.toFixed(2);
+            document.getElementById('m-pf').style.color = pf >= 1.5 ? 'var(--a-green)' : (pf >= 1.0 ? 'var(--a-blue)' : 'var(--a-red)');
+            document.getElementById('m-s').textContent = successPct.toFixed(1) + '%';
+            document.getElementById('m-s').style.color = successPct >= 70 ? 'var(--a-green)' : (successPct >= 40 ? 'var(--a-yellow)' : 'var(--a-red)');
+            document.getElementById('m-r').textContent = ruinPct.toFixed(1) + '%';
+            document.getElementById('m-r').style.color = ruinPct <= 5 ? 'var(--a-green)' : (ruinPct <= 20 ? 'var(--a-orange)' : 'var(--a-red)');
+            document.getElementById('m-dd').textContent = ddVal.toFixed(1) + '%';
+            document.getElementById('m-sortino').textContent = (pf / 1.5).toFixed(2);
+        }
+        window.onload = init;
+    </script>
+</body>
+</html>
