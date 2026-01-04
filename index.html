@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ATRADEES | EquityPath</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -15,23 +15,63 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
-        body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; overflow: hidden; }
+        body { 
+            font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); 
+            height: 100dvh; display: flex; overflow: hidden; 
+        }
 
-        /* --- Sidebar Glassmorphism --- */
+        /* --- HYPERADAPTIVE SIDEBAR (DESKTOP 100% PRESERVED) --- */
         aside { 
             width: 320px; background: var(--sidebar); 
             backdrop-filter: blur(50px) saturate(200%); -webkit-backdrop-filter: blur(50px) saturate(200%);
-            border-right: 0.5px solid var(--border); display: flex; flex-direction: column; z-index: 100; 
+            border-right: 0.5px solid var(--border); display: flex; flex-direction: column; z-index: 1000;
+            transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
         }
-        
-        .header { padding: 48px 24px 24px; }
+
+        @media (max-width: 1024px) {
+            body { flex-direction: column; }
+            aside { 
+                position: fixed; bottom: 0; left: 0; width: 100%; height: 75vh;
+                border-right: none; border-top: 0.5px solid var(--border);
+                border-radius: 30px 30px 0 0;
+                transform: translateY(calc(100% - 70px));
+            }
+            aside.sheet-open { transform: translateY(0); }
+            .mobile-handle { 
+                display: block !important; width: 40px; height: 5px; 
+                background: rgba(255,255,255,0.2); border-radius: 10px; margin: 12px auto; 
+            }
+            main { padding: 16px !important; gap: 16px !important; padding-bottom: 160px !important; }
+            
+            /* UI Fix: 2x2 Grid (Remove Sortino on Mobile Only) */
+            .metrics { grid-template-columns: repeat(2, 1fr) !important; gap: 8px !important; }
+            .m-sortino-card { display: none !important; }
+            
+            /* Chart Fix: Forced Height to prevent collapse */
+            .v-main { height: 550px !important; min-height: 550px !important; } 
+            .chart-canvas-container { height: 450px !important; min-height: 450px !important; }
+
+            .d-grid { grid-template-columns: 1fr !important; }
+            #insight-overlay { left: 50% !important; bottom: 95px !important; width: 90% !important; transform: translateX(-50%) !important; }
+        }
+
+        /* --- BOTTOM TRANSLUCENT SHADING (THE GUIDE PROTECTOR) --- */
+        .bottom-shading-overlay {
+            display: none;
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 140px;
+            background: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.8) 40%, transparent 100%);
+            pointer-events: none; z-index: 850;
+            backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+        }
+        @media (max-width: 1024px) { .bottom-shading-overlay { display: block; } }
+
+        .header { padding: 48px 24px 24px; cursor: pointer; }
         .brand-kicker { font-size: 10px; font-weight: 800; color: var(--a-blue); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 4px; }
         .header h1 { font-size: 24px; font-weight: 700; letter-spacing: -1px; margin: 0; color: var(--text); line-height: 1; }
         .header p { font-size: 10px; font-weight: 700; color: #424245; text-transform: uppercase; letter-spacing: 1px; margin-top: 6px; }
 
         .scroll { flex: 1; overflow-y: auto; padding: 0 20px 30px; scrollbar-width: none; }
         .scroll::-webkit-scrollbar { display: none; }
-        
         .section-label { font-size: 10px; text-transform: uppercase; font-weight: 700; color: #424245; margin: 28px 4px 12px; letter-spacing: 1px; }
 
         .engine-command { 
@@ -55,7 +95,6 @@
             background: var(--fill); padding: 12px 16px; border-radius: 14px; 
             margin-bottom: 6px; border: 0.5px solid transparent; transition: 0.2s;
         }
-        .input-row:focus-within { border-color: var(--a-blue); background: rgba(10, 132, 255, 0.05); }
         .input-row label { font-size: 12px; font-weight: 500; color: var(--text-s); }
         .field { 
             background: none; border: none; color: var(--text); font-size: 14px; 
@@ -72,51 +111,36 @@
         .aside-footer { padding: 24px; border-top: 0.5px solid var(--border); }
         .copyright { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-align: center; color: #424245; }
 
-        /* --- Main Dashboard --- */
         main { flex: 1; overflow-y: auto; padding: 40px; display: flex; flex-direction: column; gap: 24px; background: #000; padding-bottom: 120px; }
         
         .metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
-        .m-card { 
-            background: var(--card); padding: 24px; border-radius: 20px; 
-            border: 0.5px solid var(--border); transition: all 0.2s ease;
-            cursor: help;
-        }
+        .m-card { background: var(--card); padding: 24px; border-radius: 20px; border: 0.5px solid var(--border); transition: all 0.2s ease; cursor: help; }
         .m-card:hover { border-color: var(--a-blue); background: rgba(10, 132, 255, 0.03); }
         .m-label { font-size: 10px; font-weight: 700; color: var(--text-s); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; display: block; }
         .m-val { font-size: 26px; font-weight: 700; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
 
-        .viewport { 
-            background: var(--card); border-radius: var(--radius); border: 0.5px solid var(--border); padding: 30px;
-            display: flex; flex-direction: column; position: relative; overflow: hidden;
-        }
+        .viewport { background: var(--card); border-radius: var(--radius); border: 0.5px solid var(--border); padding: 30px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
         .v-main { height: 500px; }
         .v-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
         .v-title { font-size: 18px; font-weight: 600; letter-spacing: -0.5px; }
-        .v-meta { 
-            font-size: 11px; font-weight: 700; color: var(--a-blue); 
-            background: rgba(10, 132, 255, 0.1); padding: 6px 14px; border-radius: 10px; 
-        }
+        .v-meta { font-size: 11px; font-weight: 700; color: var(--a-blue); background: rgba(10, 132, 255, 0.1); padding: 6px 14px; border-radius: 10px; }
 
         .d-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
         .v-dist { height: 320px; }
 
-        /* --- INTELLIGENCE OVERLAY --- */
-        #insight-overlay {
-            position: fixed; bottom: 40px; left: calc(50% + 160px);
-            transform: translateX(-50%); text-align: center; pointer-events: none; z-index: 1000;
-            width: 70%; transition: opacity 0.3s ease; opacity: 0;
-        }
+        #insight-overlay { position: fixed; bottom: 40px; left: calc(50% + 160px); transform: translateX(-50%); text-align: center; pointer-events: none; z-index: 1000; width: 70%; transition: opacity 0.3s ease; opacity: 0; }
         #insight-text { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.8); letter-spacing: -0.01em; margin: 0; }
         .insight-highlight { color: #fff; font-weight: 700; }
         .insight-accent { color: var(--a-blue); font-weight: 700; }
 
-        .hint { font-size: 10px; color: #424245; text-align: center; margin-top: 20px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+        .hint { font-size: 10px; color: #424245; text-align: center; margin-top: 20px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; z-index: 910; position: relative; }
     </style>
 </head>
 <body>
 
-    <aside>
-        <div class="header">
+    <aside id="main-sidebar">
+        <div class="mobile-handle" style="display:none;" onclick="toggleSheet()"></div>
+        <div class="header" onclick="toggleSheet()">
             <div class="brand-kicker">ATRADEES</div>
             <h1>EquityPath</h1>
             <p>Monte Carlo Simulation</p>
@@ -156,13 +180,13 @@
         </div>
     </aside>
 
-    <main>
+    <main id="main-content">
         <div class="metrics">
             <div class="m-card" data-tip="pf"><span class="m-label">Profit Factor</span><div class="m-val" id="m-pf">0.00</div></div>
             <div class="m-card" data-tip="success"><span class="m-label">Success Rate</span><div class="m-val" id="m-s">0%</div></div>
             <div class="m-card" data-tip="ruin"><span class="m-label">Risk of Ruin</span><div class="m-val" id="m-r">0%</div></div>
             <div class="m-card" data-tip="dd"><span class="m-label">Avg Max DD</span><div class="m-val" id="m-dd">0%</div></div>
-            <div class="m-card" data-tip="sortino"><span class="m-label">Sortino Ratio</span><div class="m-val" id="m-sortino">0.00</div></div>
+            <div class="m-card m-sortino-card" data-tip="sortino"><span class="m-label">Sortino Ratio</span><div class="m-val" id="m-sortino">0.00</div></div>
         </div>
 
         <div class="viewport v-main" id="box-main" data-tip="trajectory">
@@ -173,7 +197,7 @@
                     <button id="btn-log">LOG</button>
                 </div>
             </div>
-            <div style="flex:1; min-height:0;"><canvas id="c-main"></canvas></div>
+            <div class="chart-canvas-container" style="flex:1; min-height:0;"><canvas id="c-main"></canvas></div>
             <p class="hint">Scroll to Zoom • Drag to Pan • Double Click to Reset</p>
         </div>
 
@@ -195,11 +219,18 @@
         </div>
     </main>
 
+    <div class="bottom-shading-overlay"></div>
     <div id="insight-overlay"><p id="insight-text"></p></div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1"></script>
     <script>
+        function toggleSheet() {
+            if (window.innerWidth <= 1024) {
+                document.getElementById('main-sidebar').classList.toggle('sheet-open');
+            }
+        }
+
         let charts = {};
         let state = { live: false, risk: 'comp', lastUpdate: 0, interval: 0 };
         const overlay = document.getElementById('insight-overlay');
@@ -219,7 +250,10 @@
         function init() {
             const common = (z) => ({
                 responsive: true, maintainAspectRatio: false, animation: false,
-                plugins: { legend: { display: false }, zoom: z ? { zoom: { wheel: { enabled: true }, mode: 'xy' }, pan: { enabled: true, mode: 'xy' } } : false },
+                plugins: { 
+                    legend: { display: false }, 
+                    zoom: z ? { zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'xy' }, pan: { enabled: true, mode: 'xy' } } : false 
+                },
                 scales: { 
                     x: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' }, color: '#424245' } }, 
                     y: { grid: { color: 'rgba(255,255,255,0.03)', drawBorder: false }, ticks: { font: { size: 10, weight: '600' }, color: '#424245', padding: 10 } } 
@@ -234,60 +268,48 @@
             const ro = new ResizeObserver(() => Object.values(charts).forEach(c => c.resize()));
             document.querySelectorAll('.viewport').forEach(v => ro.observe(v));
 
-            setup();
-            run();
-            setupIntelligence();
+            setup(); run(); setupIntelligence();
         }
 
         function setupIntelligence() {
             document.querySelectorAll('[data-tip]').forEach(el => {
-                el.onmouseenter = () => {
+                const trigger = () => {
                     const type = el.getAttribute('data-tip');
                     let displayVal = "";
-                    if (type === 'trajectory') {
-                        displayVal = Math.min(document.getElementById('paths').value, 40);
-                    } else if (type === 'wealth') {
-                        displayVal = document.getElementById('paths').value;
-                    } else {
-                        displayVal = el.querySelector('.m-val')?.innerText.replace('%', '') || "";
-                    }
+                    if (type === 'trajectory') displayVal = Math.min(document.getElementById('paths').value, 40);
+                    else if (type === 'wealth') displayVal = document.getElementById('paths').value;
+                    else displayVal = el.querySelector('.m-val')?.innerText.replace('%', '') || "";
                     insightText.innerHTML = tips[type].replace('${val}', displayVal);
                     overlay.style.opacity = "1";
                 };
-                el.onmouseleave = () => { overlay.style.opacity = "0"; };
+                el.onmouseenter = trigger; el.ontouchstart = trigger;
+                el.onmouseleave = () => overlay.style.opacity = "0";
             });
         }
 
         function setup() {
             const slider = document.getElementById('power-slider');
             const status = document.getElementById('engine-status');
-            const map = { 0: 0, 1: 1500, 2: 800, 3: 400, 4: 150, 5: 40 };
-            const labels = { 0: "IDLE", 1: "ECO", 2: "STEADY", 3: "BALANCED", 4: "PRO", 5: "ULTRA" };
-
             slider.oninput = () => {
                 const val = parseInt(slider.value);
-                state.interval = map[val];
+                state.interval = { 0: 0, 1: 1500, 2: 800, 3: 400, 4: 150, 5: 40 }[val];
                 state.live = val > 0;
-                status.textContent = labels[val];
-                if(state.live) loop();
-                run();
+                status.textContent = ["IDLE", "ECO", "STEADY", "BALANCED", "PRO", "ULTRA"][val];
+                if(state.live) loop(); run();
             };
-
-            document.getElementById('opt-comp').onclick = (e) => { state.risk='comp'; toggle(e.target); run(); };
-            document.getElementById('opt-fix').onclick = (e) => { state.risk='fix'; toggle(e.target); run(); };
-            document.getElementById('btn-lin').onclick = (e) => { charts.main.options.scales.y.type='linear'; toggle(e.target); charts.main.update(); };
-            document.getElementById('btn-log').onclick = (e) => { charts.main.options.scales.y.type='logarithmic'; toggle(e.target); charts.main.update(); };
+            document.getElementById('opt-comp').onclick = (e) => { e.stopPropagation(); state.risk='comp'; toggle(e.target); run(); };
+            document.getElementById('opt-fix').onclick = (e) => { e.stopPropagation(); state.risk='fix'; toggle(e.target); run(); };
+            document.getElementById('btn-lin').onclick = (e) => { e.stopPropagation(); charts.main.options.scales.y.type='linear'; toggle(e.target); charts.main.update(); };
+            document.getElementById('btn-log').onclick = (e) => { e.stopPropagation(); charts.main.options.scales.y.type='logarithmic'; toggle(e.target); charts.main.update(); };
             document.getElementById('c-main').ondblclick = () => charts.main.resetZoom();
-
             ['initial', 'target', 'winrate', 'risk', 'rr', 'steps', 'paths'].forEach(id => {
                 const el = document.getElementById(id);
                 el.oninput = run;
                 el.onwheel = (e) => {
                     e.preventDefault();
                     const s = parseFloat(el.step) || 1;
-                    let val = parseFloat(el.value);
-                    val = (e.deltaY < 0 ? val + s : val - s);
-                    el.value = (el.step.includes('.') ? val.toFixed(1) : Math.round(val));
+                    let val = parseFloat(el.value) + (e.deltaY < 0 ? s : -s);
+                    el.value = el.step && el.step.includes('.') ? val.toFixed(1) : Math.round(val);
                     run();
                 };
             });
@@ -306,27 +328,20 @@
                 steps: Math.max(10, +document.getElementById('steps').value),
                 paths: Math.max(10, +document.getElementById('paths').value)
             };
-
             let s=0, r=0, finals=[], wtc=[], dds=[];
             let vPaths=Array.from({length: cfg.steps+1},()=>[]);
             const ruinLimit = cfg.init * 0.01;
-
             for(let i=0; i<cfg.paths; i++) {
-                let bal=cfg.init, peak=bal, mdd=0, hit=null;
-                vPaths[0].push(bal);
+                let bal=cfg.init, peak=bal, mdd=0, hit=null; vPaths[0].push(bal);
                 for(let t=1; t<=cfg.steps; t++) {
                     const win = Math.random() < cfg.wr;
                     if(state.risk==='comp') bal *= win ? (1 + (cfg.risk * cfg.rr)) : (1 - cfg.risk);
                     else { const u = cfg.init * cfg.risk; bal += win ? (u * cfg.rr) : -u; }
-                    peak = Math.max(peak, bal);
-                    mdd = Math.max(mdd, (peak-bal)/peak);
-                    if(bal >= cfg.goal && !hit) hit = t;
-                    if(i < 40) vPaths[t].push(bal);
+                    peak = Math.max(peak, bal); mdd = Math.max(mdd, (peak-bal)/peak);
+                    if(bal >= cfg.goal && !hit) hit = t; if(i < 40) vPaths[t].push(bal);
                     if(bal <= ruinLimit) { bal=0; break; }
                 }
-                if(bal <= ruinLimit) r++;
-                if(hit) { s++; wtc.push(hit); }
-                finals.push(bal); dds.push(mdd);
+                if(bal <= ruinLimit) r++; if(hit) { s++; wtc.push(hit); } finals.push(bal); dds.push(mdd);
             }
             render(vPaths, s, r, wtc, finals, dds, cfg);
         }
@@ -335,53 +350,31 @@
             const med=[], up=[], low=[], worst=[];
             for(let t=0; t<=cfg.steps; t++) {
                 const v = vPaths[t].sort((a,b)=>a-b);
-                if(v.length) {
-                    med.push(v[Math.floor(v.length*0.5)]);
-                    up.push(v[Math.floor(v.length*0.95)]);
-                    low.push(v[Math.floor(v.length*0.05)]);
-                    worst.push(v[0]);
-                }
+                if(v.length) { med.push(v[Math.floor(v.length*0.5)]); up.push(v[Math.floor(v.length*0.95)]); low.push(v[Math.floor(v.length*0.05)]); worst.push(v[0]); }
             }
-
             charts.main.data.labels = med.map((_,i)=>i);
             charts.main.data.datasets = [
-                { data: Array(med.length).fill(cfg.goal), borderColor: 'rgba(255, 255, 255, 0.1)', borderWidth: 1, borderDash: [5, 5], pointRadius: 0, fill: false },
-                { data: med, borderColor: '#0A84FF', borderWidth: 2, pointRadius: 0, fill: false },
-                { data: worst, borderColor: 'rgba(255, 69, 58, 0.4)', borderWidth: 1, borderDash: [2,2], pointRadius: 0, fill: false },
+                { data: Array(med.length).fill(cfg.goal), borderColor: 'rgba(255, 255, 255, 0.1)', borderWidth: 1, borderDash: [5, 5], pointRadius: 0 },
+                { data: med, borderColor: '#0A84FF', borderWidth: 2, pointRadius: 0 },
+                { data: worst, borderColor: 'rgba(255, 69, 58, 0.4)', borderWidth: 1, borderDash: [2,2], pointRadius: 0 },
                 { data: up, borderColor: 'transparent', backgroundColor: 'rgba(10, 132, 255, 0.03)', pointRadius: 0, fill: '+1' },
                 { data: low, borderColor: 'transparent', backgroundColor: 'rgba(10, 132, 255, 0.03)', pointRadius: 0, fill: false }
             ];
             charts.main.update('none');
-
             const updateH = (c, data, prefix='') => {
                 if(!data.length) return;
                 const min = Math.min(...data), max = Math.max(...data), b = 15, w = (max-min)/b || 1;
-                const bins = new Array(b).fill(0);
-                data.forEach(x => bins[Math.min(Math.floor((x-min)/w), b-1)]++);
-                c.data.labels = bins.map((_,i)=> prefix + Math.round(min+(i*w)));
-                c.data.datasets[0].data = bins;
-                c.update('none');
+                const bins = new Array(b).fill(0); data.forEach(x => bins[Math.min(Math.floor((x-min)/w), b-1)]++);
+                c.data.labels = bins.map((_,i)=> prefix + Math.round(min+(i*w))); c.data.datasets[0].data = bins; c.update('none');
             };
-
-            updateH(charts.w, finals, '$');
-            updateH(charts.v, wtc);
-
+            updateH(charts.w, finals, '$'); updateH(charts.v, wtc);
             document.getElementById('meta-wealth').textContent = `Avg: $${Math.round(finals.reduce((a,b)=>a+b,0)/cfg.paths).toLocaleString()}`;
-            wtc.sort((a,b)=>a-b);
-            document.getElementById('meta-speed').textContent = `Med: ${wtc.length ? wtc[Math.floor(wtc.length/2)] : 0}`;
-
-            const successPct = (s/cfg.paths)*100, ruinPct = (r/cfg.paths)*100;
-            const pf = (cfg.wr * cfg.rr) / (1 - cfg.wr);
-            const ddVal = (dds.reduce((a,b)=>a+b,0)/cfg.paths*100);
-
-            document.getElementById('m-pf').textContent = pf.toFixed(2);
-            document.getElementById('m-pf').style.color = pf >= 1.5 ? 'var(--a-green)' : (pf >= 1.0 ? 'var(--a-blue)' : 'var(--a-red)');
-            document.getElementById('m-s').textContent = successPct.toFixed(1) + '%';
-            document.getElementById('m-s').style.color = successPct >= 70 ? 'var(--a-green)' : (successPct >= 40 ? 'var(--a-yellow)' : 'var(--a-red)');
-            document.getElementById('m-r').textContent = ruinPct.toFixed(1) + '%';
-            document.getElementById('m-r').style.color = ruinPct <= 5 ? 'var(--a-green)' : (ruinPct <= 20 ? 'var(--a-orange)' : 'var(--a-red)');
-            document.getElementById('m-dd').textContent = ddVal.toFixed(1) + '%';
-            document.getElementById('m-sortino').textContent = (pf / 1.5).toFixed(2);
+            wtc.sort((a,b)=>a-b); document.getElementById('meta-speed').textContent = `Med: ${wtc.length ? wtc[Math.floor(wtc.length/2)] : 0}`;
+            const successPct = (s/cfg.paths)*100, ruinPct = (r/cfg.paths)*100, pf = (cfg.wr * cfg.rr) / (1 - cfg.wr), ddVal = (dds.reduce((a,b)=>a+b,0)/cfg.paths*100);
+            document.getElementById('m-pf').textContent = pf.toFixed(2); document.getElementById('m-pf').style.color = pf >= 1.5 ? 'var(--a-green)' : (pf >= 1.0 ? 'var(--a-blue)' : 'var(--a-red)');
+            document.getElementById('m-s').textContent = successPct.toFixed(1) + '%'; document.getElementById('m-s').style.color = successPct >= 70 ? 'var(--a-green)' : (successPct >= 40 ? 'var(--a-yellow)' : 'var(--a-red)');
+            document.getElementById('m-r').textContent = ruinPct.toFixed(1) + '%'; document.getElementById('m-r').style.color = ruinPct <= 5 ? 'var(--a-green)' : (ruinPct <= 20 ? 'var(--a-orange)' : 'var(--a-red)');
+            document.getElementById('m-dd').textContent = ddVal.toFixed(1) + '%'; document.getElementById('m-sortino').textContent = (pf / 1.5).toFixed(2);
         }
         window.onload = init;
     </script>
